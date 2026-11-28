@@ -1,130 +1,94 @@
 {% extends "inicio/base.html" %}
-{% load static crispy_forms_tags %}
-
+{% load static %}
+{% block title %}Configuración - Vet Arica{% endblock %}
 {% block css %}
+<link href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css" rel="stylesheet" />
 <link href="{% static 'usuarios/css/sidebar.css' %}" rel="stylesheet" />
 <link href="{% static 'usuarios/css/dashboard.css' %}" rel="stylesheet" />
-<link href="{% static 'usuarios/css/configuracion.css' %}" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css" rel="stylesheet" />
+<link href="{% static 'citas/css/fondo_citas.css' %}" rel="stylesheet" />
+<link href="{% static 'citas/css/nueva_mascota.css' %}" rel="stylesheet" />
 {% endblock %}
-{% block topbar %}{% endblock %}
-{% block navbar %}{% endblock %}
-{% block sidebar %}
-{% include "usuarios/cliente/sidebar.html" %}
-{% endblock %}
+{% block topbar %}{% endblock %} {% block navbar %}{% endblock %}
+{% block sidebar %}{% include "usuarios/cliente/sidebar.html" %}{% endblock %}
 {% block content %}
-<div class="dash-shell config-fondo">
-  <img src="{% static 'inicio/img/decoracion/ficha_camino.png' %}" alt="" class="config-deco config-camino" />
-  <img src="{% static 'inicio/img/decoracion/ficha_huella_grande.png' %}" alt="" class="config-deco config-huella config-huella-izq" />
-  <img src="{% static 'inicio/img/decoracion/ficha_huella_grande.png' %}" alt="" class="config-deco config-huella config-huella-der" />
-  <img src="{% static 'inicio/img/ilustraciones/nube_izquierda.png' %}" alt="" class="config-deco config-nube config-nube-izq" />
-  <img src="{% static 'inicio/img/ilustraciones/nube_derecha.png' %}" alt="" class="config-deco config-nube config-nube-der" />
+<div class="dash-shell fondo-citas nm-fondo">
+  {% include "citas/includes/fondo_citas.html" %}
+  <main class="dash-content">
+    <h1 class="nm-titulo">Configuración</h1>
+    <p class="nm-sub">Actualiza tus datos personales y tu foto de perfil.</p>
 
-  <main class="dash-content config-content">
-    <div class="config-header">
-      <div class="config-header-icono">
-        <img src="{% static 'inicio/img/iconos/config_engranaje.png' %}" alt="" class="config-header-engranaje" />
-      </div>
-      <div>
-        <h1>Configuración</h1>
-        <p>Actualiza tus datos personales y tu foto de perfil.</p>
-      </div>
-    </div>
-
-    <form method="post" enctype="multipart/form-data">
+    <form class="nm-config" method="post" enctype="multipart/form-data" novalidate>
       {% csrf_token %}
+      <img src="{% static 'inicio/img/ilustraciones/apoyandose.png' %}" alt="" class="apoyados" />
 
-      <section class="config-card">
-        <img src="{% static 'inicio/img/ilustraciones/gato2.png' %}" alt="" class="config-gato" />
-        <div class="config-card-titulo">
-          <img src="{% static 'inicio/img/iconos/config_usuario.png' %}" alt="" class="config-card-icono" />
-          <div>
-            <h2>Foto de perfil</h2>
-            <p class="sub">Se mostrará en tu portal de cliente.</p>
+      <div class="nm-tarjeta">
+        <section class="nm-seccion">
+          <h2>Foto de perfil</h2>
+          <p class="nm-ayuda">Se mostrará en tu portal de cliente.</p>
+
+          <div class="nm-foto">
+            <label class="nm-foto-circulo" for="{{ form.foto.id_for_label }}">
+              <img id="avatarImage" src="{% if user.foto %}{{ user.foto.url }}{% endif %}" alt="" />
+              <i class="bi bi-camera"></i>
+            </label>
+            <div>
+              <strong>Foto de perfil <span>(opcional)</span></strong>
+              <small>JPG o PNG, máximo 2 MB.</small>
+              <label class="nm-btn-borde" for="{{ form.foto.id_for_label }}">Cambiar foto</label>
+              <small class="nm-error">{{ form.foto.errors.0 }}</small>
+            </div>
+            <div class="nm-oculto">{{ form.foto }}</div>
           </div>
+        </section>
+
+        <section class="nm-seccion nm-linea">
+          <h2>Datos personales</h2>
+          <p class="nm-ayuda">Estos son los datos que ingresaste al crear tu cuenta.</p>
+
+          <div class="nm-fila">
+            <div class="nm-campo">
+              <label for="{{ form.first_name.id_for_label }}">Nombre *</label>
+              {{ form.first_name }}
+              <small class="nm-error">{{ form.first_name.errors.0 }}</small>
+            </div>
+            <div class="nm-campo">
+              <label for="{{ form.last_name.id_for_label }}">Apellidos *</label>
+              {{ form.last_name }}
+              <small class="nm-error">{{ form.last_name.errors.0 }}</small>
+            </div>
+          </div>
+
+          <div class="nm-fila">
+            <div class="nm-campo">
+              <label for="rut">RUT <span>(no se puede modificar)</span></label>
+              <input type="text" id="rut" value="{{ user.rut }}" disabled />
+              <small class="nm-error"></small>
+            </div>
+            <div class="nm-campo">
+              <label for="{{ form.telefono.id_for_label }}">Teléfono *</label>
+              {{ form.telefono }}
+              <small class="nm-error">{{ form.telefono.errors.0 }}</small>
+            </div>
+          </div>
+
+          <div class="nm-campo">
+            <label for="{{ form.email.id_for_label }}">Email *</label>
+            {{ form.email }}
+            <small class="nm-error">{{ form.email.errors.0 }}</small>
+          </div>
+        </section>
+
+        <div class="nm-pie">
+          <small>* Campos obligatorios</small>
+          <a href="{% url 'dashboard' %}" class="nm-btn-borde">Cancelar</a>
+          <button type="submit" class="nm-btn">Guardar cambios</button>
         </div>
-
-        <div class="foto-row">
-          <div class="avatar-wrap">
-            {% if user.foto %}
-              <img class="avatar" src="{{ user.foto.url }}" alt="Foto de perfil">
-            {% else %}
-              <div class="avatar avatar-iniciales">
-                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
-              </div>
-            {% endif %}
-            <label for="{{ form.foto.id_for_label }}" class="avatar-camara">
-              <img src="{% static 'inicio/img/iconos/config_camara.png' %}" alt="Cambiar foto" />
-            </label>
-          </div>
-
-          <div class="campo campo-foto {% if form.foto.errors %}con-error{% endif %}">
-            <label for="{{ form.foto.id_for_label }}" class="campo-foto-titulo">
-              <img src="{% static 'inicio/img/iconos/config_subir.png' %}" alt="" />
-              Elegir foto de perfil
-            </label>
-            {{ form.foto }}
-            <small>Imagen formato .jpg o .png máximo 2MB</small>
-            {% for error in form.foto.errors %}<span class="error">{{ error }}</span>{% endfor %}
-          </div>
-        </div>
-      </section>
-
-      <section class="config-card">
-        <img src="{% static 'inicio/img/ilustraciones/perro2.png' %}" alt="" class="config-perro" />
-        <div class="config-card-titulo">
-          <img src="{% static 'inicio/img/iconos/config_usuario.png' %}" alt="" class="config-card-icono" />
-          <div>
-            <h2>Datos personales</h2>
-            <p class="sub">Estos son los datos que ingresaste al crear tu cuenta.</p>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="campo-con-icono">
-            <label class="campo-titulo" for="{{ form.first_name.id_for_label }}">
-              Nombre
-            </label>
-            {{ form.first_name|as_crispy_field }}
-          </div>
-          <div class="campo-con-icono">
-            <label class="campo-titulo" for="{{ form.last_name.id_for_label }}">
-              Apellidos
-            </label>
-            {{ form.last_name|as_crispy_field }}
-          </div>
-
-          <div class="campo-con-icono mb-3">
-            <label class="campo-titulo">
-              RUT
-            </label>
-            <input type="text" class="form-control" value="{{ user.rut }}" disabled>
-            <div class="form-text">El RUT no se puede modificar.</div>
-          </div>
-
-          <div class="campo-con-icono">
-            <label class="campo-titulo" for="{{ form.telefono.id_for_label }}">
-              Teléfono
-            </label>
-            {{ form.telefono|as_crispy_field }}
-          </div>
-          <div class="campo-con-icono campo-full">
-            <label class="campo-titulo" for="{{ form.email.id_for_label }}">
-              Email
-            </label>
-            {{ form.email|as_crispy_field }}
-          </div>
-        </div>
-
-        <div class="acciones">
-          <a href="{% url 'dashboard' %}" class="btn-cancelar">Cancelar</a>
-          <button type="submit" class="btn-principal">Guardar cambios</button>
-        </div>
-      </section>
+      </div>
     </form>
   </main>
 </div>
 {% endblock %}
+
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
 <script>
@@ -132,5 +96,6 @@
   {% for message in messages %}
   notyf.{% if message.tags == 'success' %}success{% else %}error{% endif %}("{{ message|escapejs }}");
   {% endfor %}
+  document.getElementById("{{ form.foto.id_for_label }}").onchange = (e) => {avatarImage.src = URL.createObjectURL(e.target.files[0]);};
 </script>
 {% endblock %}

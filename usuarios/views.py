@@ -127,12 +127,11 @@ def dashboard_usuario(request):
 
     mascotas_info = []
     for mascota in mascotas:
-        fichas_mascota = FichaMedica.objects.filter(mascota=mascota)
-        fichas_mascota = fichas_mascota.order_by('-fecha_atencion')
-        ultima_ficha = fichas_mascota.first()
+        citas_mascota = request.user.citas_solicitadas.filter(mascota=mascota, fecha_hora__gte=ahora)
+        citas_mascota = citas_mascota.exclude(estado__iexact='cancelada').order_by('fecha_hora')
         mascotas_info.append({
             'mascota': mascota,
-            'ultima_ficha': ultima_ficha,
+            'proxima': citas_mascota.first(),
         })
 
     proximas_citas = request.user.citas_solicitadas.filter(fecha_hora__gte=ahora)
@@ -172,14 +171,14 @@ def historial_citas(request):
     elif periodo == 'ano_pasado':
         citas = citas.filter(fecha_hora__year=anio_actual - 1)
 
-    if mascota_sel:
+    if mascota_sel.isdigit():
         citas = citas.filter(mascota_id=mascota_sel)
     if estado_sel:
         citas = citas.filter(estado=estado_sel)
 
     estados = SolicitudCita.ESTADOS
 
-    paginador = Paginator(citas, 8)
+    paginador = Paginator(citas, 5)
     numero_pagina = request.GET.get('page')
     page_obj = paginador.get_page(numero_pagina)
 
@@ -238,7 +237,7 @@ def editar_mascota(request, mascota_id):
             return redirect('dashboard')
     else:
         form = MascotaForm(instance=mascota)
-    return render(request, 'usuarios/cliente/editar_mascota.html', {'form': form, 'mascota': mascota})
+    return render(request, 'citas/agregar_mascota_form.html', {'form': form, 'mascota': mascota})
 
 
 @login_required(login_url='sin_acceso')

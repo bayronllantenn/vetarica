@@ -322,12 +322,14 @@ class MascotaForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'placeholder': 'Nombre de la mascota', 'maxlength': '40'}),
             'nombre_dueno': forms.TextInput(attrs={'placeholder': 'Nombre y apellido', 'maxlength': '80'}),
             'rut_dueno': forms.TextInput(attrs={'placeholder': 'RUT (ej: 12345678-9)', 'maxlength': '12'}),
-            'raza': forms.TextInput(attrs={'placeholder': 'Raza (opcional)'}),
-            'microchip': forms.TextInput(attrs={'placeholder': 'Número de microchip (opcional)', 'maxlength': '20'}),
+            'raza': forms.TextInput(attrs={'placeholder': 'Ej.: Quiltro'}),
+            'microchip': forms.TextInput(attrs={'placeholder': 'Número de microchip', 'maxlength': '20'}),
             'fecha_nacimiento': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'imagen': forms.FileInput(attrs={'accept': 'image/*'}),
         }
         labels = {
+            'raza': 'Raza (opcional)',
+            'microchip': 'Microchip (opcional)',
             'estado_reproductivo': 'Entero / Castrado',
             'fecha_nacimiento': 'Fecha de nacimiento',
             'imagen': 'Foto de la mascota (opcional)',
