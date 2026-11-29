@@ -2,60 +2,6 @@
     box-sizing: border-box;
 }
 
-.historial-fondo {
-    position: relative;
-    overflow: hidden;
-    background: #f4f9f5;
-    margin: 0;
-    min-height: 100vh;
-    padding-bottom: 170px;
-}
-
-.historial-content {
-    position: relative;
-    z-index: 1;
-}
-
-.historial-camino {
-    position: absolute;
-    top: 2rem;
-    right: 2rem;
-    width: 210px;
-    transform: rotate(-12deg);
-    pointer-events: none;
-}
-
-.historial-nube {
-    position: absolute;
-    bottom: 0;
-    pointer-events: none;
-}
-
-.historial-nube-izq {
-    left: -40px;
-    width: 460px;
-}
-
-.historial-nube-der {
-    right: -40px;
-    width: 420px;
-}
-
-.historial-animal {
-    position: absolute;
-    bottom: 0;
-    width: 170px;
-    pointer-events: none;
-}
-
-.historial-gato {
-    left: 1.5rem;
-}
-
-.historial-perro {
-    right: 1.5rem;
-}
-
 .page-head {
     display: flex;
     align-items: center;
@@ -63,36 +9,22 @@
     margin-bottom: 1.75rem;
 }
 
-.page-head-icono {
-    position: relative;
-    flex-shrink: 0;
-    width: 110px;
-    height: 90px;
-    border-radius: 50%;
-    background: #e3efe5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.page-head-calendario {
-    width: 58px;
-    transform: translate(5px, -5px);
-}
-
 .page-head h1 {
     margin: 0 0 4px;
-    font-size: 2rem;
-    font-weight: 800;
-    color: #123c33;
+    font-size: 28px;
+    font-weight: 700;
+    color: #0f3d33;
 }
 
 .subtitle {
     margin: 0;
-    color: #5b6b68;
+    font-size: 14px;
+    color: #6b7a77;
 }
 
 .filters {
+    position: relative;
+    margin-top: 70px;
     background: #fff;
     border-radius: 22px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
@@ -315,12 +247,6 @@
     background: #0f766e;
 }
 
-@media (max-width: 991.98px) {
-    .historial-camino {
-        display: none;
-    }
-}
-
 @media (max-width: 720px) {
     .filters {
         grid-template-columns: 1fr;
@@ -330,29 +256,7 @@
         align-items: flex-start;
     }
 
-    .page-head-icono {
-        width: 80px;
-        height: 66px;
-    }
-
-    .page-head-calendario {
-        width: 42px;
-    }
-
     .page-head h1 {
         font-size: 1.5rem;
-    }
-
-    .historial-fondo {
-        padding-bottom: 110px;
-    }
-
-    .historial-nube-izq,
-    .historial-nube-der {
-        width: 240px;
-    }
-
-    .historial-animal {
-        width: 100px;
     }
 }

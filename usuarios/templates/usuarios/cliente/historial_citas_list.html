@@ -11,6 +11,7 @@
 <link href="{% static 'usuarios/css/sidebar.css' %}" rel="stylesheet" />
 <link href="{% static 'usuarios/css/dashboard.css' %}" rel="stylesheet" />
 <link href="{% static 'usuarios/css/historial.css' %}" rel="stylesheet" />
+<link href="{% static 'citas/css/fondo_citas.css' %}" rel="stylesheet" />
 {% endblock %}
 
 {% block topbar %}{% endblock %}
@@ -22,18 +23,10 @@
 {% endblock %}
 
 {% block content %}
-<div class="dash-shell historial-fondo">
-  <img src="{% static 'inicio/img/decoracion/ficha_camino.png' %}" alt="" class="historial-camino" />
-  <img src="{% static 'inicio/img/ilustraciones/nube_izquierda.png' %}" alt="" class="historial-nube historial-nube-izq" />
-  <img src="{% static 'inicio/img/ilustraciones/nube_derecha.png' %}" alt="" class="historial-nube historial-nube-der" />
-  <img src="{% static 'inicio/img/ilustraciones/gato.png' %}" alt="" class="historial-animal historial-gato" />
-  <img src="{% static 'inicio/img/ilustraciones/perro.png' %}" alt="" class="historial-animal historial-perro" />
-
-  <main class="dash-content historial-content">
+<div class="dash-shell fondo-citas">
+  {% include "citas/includes/fondo_citas.html" %}
+  <main class="dash-content">
   <section class="page-head">
-    <div class="page-head-icono">
-      <img src="{% static 'inicio/img/iconos/ficha_calendario.png' %}" alt="" class="page-head-calendario" />
-    </div>
     <div>
       <h1>Historial de Citas</h1>
       <p class="subtitle">
@@ -44,6 +37,7 @@
   </section>
 
   <form method="get" class="filters" id="filtros">
+    <img src="{% static 'inicio/img/ilustraciones/apoyandose.png' %}" alt="" class="apoyados" />
     <div class="filter">
       <span class="filter-icono"><i class="bi bi-calendar3"></i></span>
       <div class="filter-campo">

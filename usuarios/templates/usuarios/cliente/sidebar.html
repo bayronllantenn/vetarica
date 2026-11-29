@@ -58,6 +58,13 @@
   </nav>
 
   <div class="sidebar-footer">
+    <div class="sidebar-usuario">
+      <span class="sidebar-inicial" aria-hidden="true">{{ request.user.first_name|first|upper }}</span>
+      <span class="sidebar-usuario-texto">
+        <strong>{{ request.user.first_name }} {{ request.user.last_name }}</strong>
+        <span>{{ request.user.email }}</span>
+      </span>
+    </div>
     <a href="{% url 'configuracion' %}" class="sidebar-link {% if request.resolver_match.url_name == 'configuracion' %}active{% endif %}" id="nav-config">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-settings">
         <path stroke="none" d="M0 0h24v24H0z" fill="none" />

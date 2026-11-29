@@ -6,21 +6,32 @@ Vet Arica{% endblock %} {% block css %}
 />
 <link href="{% static 'usuarios/css/sidebar.css' %}" rel="stylesheet" />
 <link href="{% static 'usuarios/css/dashboard.css' %}" rel="stylesheet" />
+<link href="{% static 'citas/css/fondo_citas.css' %}" rel="stylesheet" />
 {% endblock %} {% block topbar %}{% endblock %} {% block navbar %}{% endblock %}
 {% block sidebar %} {% include 'usuarios/cliente/sidebar.html' %} {% endblock %}
 {% block content %}
-<div class="dash-shell dashboard-fondo">
+<div class="dash-shell fondo-citas">
+  {% include "citas/includes/fondo_citas.html" %}
   <main class="dash-content">
     <section class="dash-hero dash-hero-cliente">
       <div class="dash-hero-texto">
-        <h1>
-          ¡Hola {{ user.first_name }} {{ user.last_name }}!
-          <img src="{% static 'inicio/img/decoracion/rayas.png' %}" alt="" class="dash-hero-rayas" />
-        </h1>
-        <p class="dash-subtitle">Resumen de tus mascotas y próximas citas.</p>
+        <span class="dash-hero-fecha">{% now "l j \d\e F" as hoy_texto %}{{ hoy_texto|capfirst }}</span>
+        <h1>¡Hola, {{ user.first_name }}!</h1>
+        <p class="dash-subtitle">
+          {% if proxima_cita %}
+          {% now "Y-m-d" as hoy %}
+          {{ proxima_cita.nombre_mascota }} tiene su
+          {{ proxima_cita.tipo_consulta.nombre|lower }} {% if proxima_cita.fecha_hora|date:"Y-m-d" == hoy %}hoy{% else %}el {{ proxima_cita.fecha_hora|date:"j \d\e F" }}{% endif %} a las {{ proxima_cita.fecha_hora|date:"H:i" }}.
+          {% else %}
+          No tienes citas próximas. Agenda una cuando lo necesites.
+          {% endif %}
+        </p>
+        <div class="dash-hero-botones">
+          <a href="{% url 'agendar' %}" class="dash-hero-btn">Agendar cita</a>
+          <a href="{% url 'historial_citas' %}" class="dash-hero-btn dash-hero-btn-blanco">Ver mis citas</a>
+        </div>
       </div>
-      <span class="dash-hero-mancha"></span>
-      <img src="{% static 'inicio/img/ilustraciones/perroYgato.png' %}" alt="" class="dash-hero-ilustracion" />
+      <img src="{% static 'inicio/img/ilustraciones/perroYgatoSaludando.png' %}" alt="" class="dash-hero-ilustracion" />
     </section>
 
     <section class="stat-grid">
@@ -92,34 +103,31 @@ Vet Arica{% endblock %} {% block css %}
             {% endif %}
           </div>
 
-          <span class="mascota-card-mancha-esquina"></span>
-          <img src="{% static 'inicio/img/iconos/huella.svg' %}" alt="" class="mascota-card-marca-agua huella-verde" />
-          <img src="{% static 'inicio/img/iconos/huella_durazno.svg' %}" alt="" class="mascota-card-marca-agua huella-durazno" />
-
           <div class="mascota-card-body">
             <h3 class="mascota-card-nombre">{{ item.mascota.nombre }}</h3>
-            <p class="mascota-subinfo">
-              <span>Sexo: {{ item.mascota.sexo }}</span>
-              <span>Nacimiento: {{ item.mascota.fecha_nacimiento|date:"d/m/Y"|default:"-" }}</span>
-            </p>
-
-            <div class="mascota-card-pills">
-              <span class="mascota-card-pill">
-                Especie: {% if item.mascota.especie == 'Canino' %}Perro{% elif item.mascota.especie == 'Felino' %}Gato{% else %}{{ item.mascota.especie }}{% endif %}
-              </span>
-              {% if item.mascota.raza %}
-              <span class="mascota-card-pill">
-                Raza: {{ item.mascota.raza }}
-              </span>
-              {% endif %}
-              <span class="mascota-card-pill">
-                <i class="bi bi-calendar3"></i>
-                {% if item.ultima_ficha %}
-                {{ item.ultima_ficha.fecha_atencion|date:"d M Y" }}
+            <div class="mascota-datos">
+              <div>
+                <span>Especie</span>
+                <strong>{{ item.mascota.especie }}</strong>
+              </div>
+              <div>
+                <span>Sexo</span>
+                <strong>{{ item.mascota.sexo }}</strong>
+              </div>
+              <div>
+                <span>Nacimiento</span>
+                <strong>{{ item.mascota.fecha_nacimiento|date:"d/m/Y"|default:"-" }}</strong>
+              </div>
+              <div>
+                <span>Próxima cita</span>
+                {% if item.proxima %}
+                {% now "Y-m-d" as hoy %}
+                <strong>{% if item.proxima.fecha_hora|date:"Y-m-d" == hoy %}Hoy{% else %}{{ item.proxima.fecha_hora|date:"j M" }}{% endif %}</strong>
+                <small>{{ item.proxima.fecha_hora|date:"H:i" }} hrs</small>
                 {% else %}
-                Sin visitas aún
+                <strong>Sin citas</strong>
                 {% endif %}
-              </span>
+              </div>
             </div>
 
             <div class="mascota-card-footer">
@@ -180,16 +188,10 @@ Vet Arica{% endblock %} {% block css %}
     {% endfor %}
 
     <section class="recordatorio-card" id="mis-citas">
-      <span class="recordatorio-mancha recordatorio-mancha-izq"></span>
-      <span class="recordatorio-mancha recordatorio-mancha-der"></span>
-      <img src="{% static 'inicio/img/iconos/huella.svg' %}" alt="" class="recordatorio-huella recordatorio-huella-1" />
-      <img src="{% static 'inicio/img/iconos/huella.svg' %}" alt="" class="recordatorio-huella recordatorio-huella-2" />
-
       <div class="recordatorio-header">
-        <span class="recordatorio-icono"><i class="bi bi-calendar-event"></i></span>
         <div class="recordatorio-titulos">
-          <h2>Próximas citas / Recordatorio</h2>
-          <p>Aquí verás un resumen de tus próximas citas agendadas.</p>
+          <h2>Próxima cita</h2>
+          <p>Tu siguiente atención agendada en la clínica.</p>
         </div>
         <a href="{% url 'historial_citas' %}" class="recordatorio-ver-todas">
           Ver todas mis citas <i class="bi bi-chevron-right"></i>
@@ -197,24 +199,17 @@ Vet Arica{% endblock %} {% block css %}
       </div>
 
       {% if proxima_cita %}
-      <article class="cita-item recordatorio-cita">
-        <div class="cita-fecha-texto">
-          {{ proxima_cita.fecha_hora|date:"d M, H:i" }}
+      <article class="proxima">
+        <div class="proxima-dia">
+          <span>{{ proxima_cita.fecha_hora|date:"b"|upper }}</span>
+          <strong>{{ proxima_cita.fecha_hora|date:"j" }}</strong>
+          <span>{{ proxima_cita.fecha_hora|date:"D"|upper }}</span>
         </div>
-
-        <div class="cita-info">
-          <h3>{{ proxima_cita.tipo_consulta.nombre }}</h3>
-          <p>
-            Paciente:
-            <strong>{{ proxima_cita.nombre_mascota }}</strong>
-          </p>
+        <div class="proxima-info">
+          <h3>{{ proxima_cita.tipo_consulta.nombre|lower|capfirst }}</h3>
+          <p>{{ proxima_cita.nombre_mascota }} · {{ proxima_cita.fecha_hora|date:"H:i" }} hrs</p>
         </div>
-
-        <div class="cita-meta">
-          <span class="cita-estado-label">
-            Estado: {% if proxima_cita.estado|lower == "cancelada" %}Cancelada{% else %}{{ proxima_cita.estado_pago }}{% endif %}
-          </span>
-        </div>
+        <span class="proxima-estado">{{ proxima_cita.get_estado_pago_display }}</span>
       </article>
       {% else %}
       <div class="recordatorio-vacio">
