@@ -18,7 +18,7 @@ from .forms import CitaInternaForm, FichaMedicaForm, MascotaForm, ReagendarCitaF
 from .models import BloqueoHorario, FichaMedica, Mascota, SolicitudCita
 from .utils import get_webpay_transaction
 
-# FUNCIONES DE APOYO-----------------------------------------------------------------------------------
+# FUNCIONES DE APOYO----------------------------------------------------------------------------------
 def puede_ver_solicitud(request, solicitud):
     if solicitud.cliente_id:
         if request.user.is_authenticated and request.user.id == solicitud.cliente_id:
@@ -29,13 +29,11 @@ def puede_ver_solicitud(request, solicitud):
         return True
     return False
 
-
 def leer_dato(request, nombre):
     valor = request.GET.get(nombre)
     if not valor:
         valor = request.POST.get(nombre)
     return valor
-
 
 def leer_fecha(texto):
     if not texto:
@@ -48,50 +46,7 @@ def leer_fecha(texto):
 def separar_miles(numero):
     return format(numero, ',').replace(',', '.')
 
-# CORREOS----------------------------------------------------------------------------------------------
-def enviar_correo_confirmacion(request, solicitud, codigo):
-    if not solicitud.email:
-        return
-
-    fecha = timezone.localtime(solicitud.fecha_hora).strftime('%d/%m/%Y - %H:%M')
-    monto = separar_miles(solicitud.monto_pagado)
-    asunto = 'Comprobante de pago - Vet Arica'
-    mensaje = (
-        f'Hola {solicitud.nombre}, tu hora ha sido agendada con éxito.\n\n'
-        f'Mascota: {solicitud.nombre_mascota}\n'
-        f'Fecha y hora: {fecha}\n'
-        f'Servicio: {solicitud.tipo_consulta.nombre}\n'
-        f'Monto pagado: ${monto}\n\n'
-        f'Gracias por atenderte con nosotros.\n\n'
-        f'Atte. Vet Arica'
-    )
-    logo = request.build_absolute_uri(static('inicio/img/marca/favicon.png'))
-    imagen = request.build_absolute_uri(static('inicio/img/ilustraciones/chocando_palmas.png'))
-    datos = {'solicitud': solicitud, 'fecha': fecha, 'monto': monto, 'codigo': codigo, 'logo': logo, 'imagen': imagen}
-    mensaje_html = render_to_string('citas/correos/comprobante_pago.html', datos)
-    try:
-        send_mail(asunto, mensaje, None, [solicitud.email], html_message=mensaje_html)
-    except Exception:
-        pass
-
-def enviar_correo_reagendada(solicitud):
-    if not solicitud.email:
-        return
-
-    fecha = timezone.localtime(solicitud.fecha_hora).strftime('%d/%m/%Y %H:%M')
-    asunto = 'Tu cita fue reagendada - Vet Arica'
-    mensaje = (
-        f'Hola {solicitud.nombre}, tu cita para {solicitud.nombre_mascota} '
-        f'quedó para el {fecha}. Te esperamos en Vet Arica.'
-    )
-    mensaje_html = render_to_string('citas/correos/cita_reagendada.html', {'cita': solicitud})
-    try:
-        send_mail(asunto, mensaje, None, [solicitud.email], html_message=mensaje_html)
-    except Exception:
-        pass
-
-
-#MASCOTAS---------------------------------------------------------------------------------------------
+# MASCOTAS--------------------------------------------------------------------------------------------
 def elegir_dueno(request, es_personal):
     if not es_personal:
         return request.user
@@ -99,7 +54,6 @@ def elegir_dueno(request, es_personal):
     if dueno_id.isdigit():
         return Persona.objects.filter(id=dueno_id, rol='cliente').first()
     return None
-
 
 @login_required(login_url='sin_acceso')
 def agregar_mascota(request):
@@ -119,9 +73,7 @@ def agregar_mascota(request):
     dueno = elegir_dueno(request, es_personal)
 
     if request.method == 'POST':
-        sin_cuenta = False
-        if dueno is None:  
-            sin_cuenta = True
+        sin_cuenta = dueno is None
 
         form = MascotaForm(request.POST, request.FILES, sin_cuenta=sin_cuenta)
         if form.is_valid():
@@ -139,7 +91,7 @@ def agregar_mascota(request):
     context = {'form': form, 'clientes': clientes, 'dueno_elegido': dueno}
     return render(request, plantilla, context)
 
-# AGENDAR CITA-----------------------------------------------------------------------------------------
+# AGENDAR CITA----------------------------------------------------------------------------------------
 def agendar_view(request):
     if request.user.is_authenticated and es_equipo_clinico(request.user):
         return redirigir_segun_rol(request.user)
@@ -249,14 +201,12 @@ def agendar_view(request):
     context = {'form': form, 'mascotas': mascotas, 'fecha_seleccionada': fecha_seleccionada, 'mascota_elegida': mascota_elegida, 'mostrar_contacto': mostrar_contacto, 'bloqueos_del_dia': bloqueos_del_dia, 'horas': horas, 'tipo': tipo, 'precio': precio}
     return render(request, 'citas/cliente/agendar_form.html', context)
 
-
 def confirmar_cita(request, id):
     solicitud = get_object_or_404(SolicitudCita, id=id)
     if not puede_ver_solicitud(request, solicitud):
         raise Http404
     precio = separar_miles(solicitud.tipo_consulta.precio_base)
     return render(request, 'citas/cliente/confirmar_cita.html', {'solicitud': solicitud, 'precio': precio})
-
 
 def cancelar_solicitud(request, id):
     solicitud = get_object_or_404(SolicitudCita, id=id)
@@ -276,8 +226,37 @@ def cancelar_solicitud(request, id):
     messages.info(request, 'Cancelaste la solicitud de cita.')
     return redirect('agendar')
 
+# WEBPAY----------------------------------------------------------------------------------------------
+def enviar_correo_confirmacion(request, solicitud, codigo):
+    if not solicitud.email:
+        return
 
-# WEBPAY-----------------------------------------------------------------------------------------------
+    fecha = timezone.localtime(solicitud.fecha_hora).strftime('%d/%m/%Y - %H:%M')
+    monto = separar_miles(solicitud.monto_pagado)
+    asunto = 'Comprobante de pago - Vet Arica'
+    mensaje = (
+        f'Hola {solicitud.nombre}, tu hora ha sido agendada con éxito.\n\n'
+        f'Mascota: {solicitud.nombre_mascota}\n'
+        f'Fecha y hora: {fecha}\n'
+        f'Servicio: {solicitud.tipo_consulta.nombre}\n'
+        f'Monto pagado: ${monto}\n\n'
+        f'Gracias por atenderte con nosotros.\n\n'
+        f'Atte. Vet Arica'
+    )
+    logo = request.build_absolute_uri(static('inicio/img/marca/favicon.png'))
+    imagen = request.build_absolute_uri(static('inicio/img/ilustraciones/chocando_palmas.png'))
+    datos = {'solicitud': solicitud, 'fecha': fecha, 'monto': monto, 'codigo': codigo, 'logo': logo, 'imagen': imagen}
+    mensaje_html = render_to_string('citas/correos/comprobante_pago.html', datos)
+    try:
+        send_mail(asunto, mensaje, None, [solicitud.email], html_message=mensaje_html)
+    except Exception:
+        pass
+
+def marcar_pago_rechazado(solicitud):
+    solicitud.estado = 'Cancelada'
+    solicitud.estado_pago = 'Rechazado'
+    solicitud.save()
+
 def iniciar_pago_webpay(request, id):
     solicitud = get_object_or_404(SolicitudCita, id=id)
     if not puede_ver_solicitud(request, solicitud):
@@ -315,13 +294,6 @@ def iniciar_pago_webpay(request, id):
         print('Error al iniciar el pago en Webpay:', e)
         messages.error(request, 'No se pudo iniciar el pago. Intenta nuevamente en unos minutos.')
         return redirect('reserva_fallida_id', solicitud.pk)
-
-
-def marcar_pago_rechazado(solicitud):
-    solicitud.estado = 'Cancelada'
-    solicitud.estado_pago = 'Rechazado'
-    solicitud.save()
-
 
 def retorno_webpay(request):
 
@@ -377,13 +349,11 @@ def retorno_webpay(request):
         messages.error(request, 'No se pudo confirmar el pago. La cita fue cancelada y no se realizó ningún cobro.')
         return redirect('reserva_fallida_id', solicitud.pk)
 
-
 def reserva_exitosa(request, id):
     solicitud = get_object_or_404(SolicitudCita, id=id)
     if not puede_ver_solicitud(request, solicitud):
         raise Http404
     return render(request, 'citas/pago/reserva_exitosa.html', {'solicitud': solicitud})
-
 
 def reserva_fallida(request, id=None):
     solicitud = None
@@ -395,8 +365,23 @@ def reserva_fallida(request, id=None):
         precio = separar_miles(solicitud.tipo_consulta.precio_base)
     return render(request, 'citas/pago/reserva_fallida.html', {'solicitud': solicitud, 'precio': precio})
 
+# REAGENDAR CITA--------------------------------------------------------------------------------------
+def enviar_correo_reagendada(solicitud):
+    if not solicitud.email:
+        return
 
-# REAGENDAR CITA---------------------------------------------------------------------------------------
+    fecha = timezone.localtime(solicitud.fecha_hora).strftime('%d/%m/%Y %H:%M')
+    asunto = 'Tu cita fue reagendada - Vet Arica'
+    mensaje = (
+        f'Hola {solicitud.nombre}, tu cita para {solicitud.nombre_mascota} '
+        f'quedó para el {fecha}. Te esperamos en Vet Arica.'
+    )
+    mensaje_html = render_to_string('citas/correos/cita_reagendada.html', {'cita': solicitud})
+    try:
+        send_mail(asunto, mensaje, None, [solicitud.email], html_message=mensaje_html)
+    except Exception:
+        pass
+
 @never_cache
 @login_required(login_url='sin_acceso')
 def reagendar_cita(request, id):
@@ -453,8 +438,50 @@ def reagendar_cita(request, id):
     }
     return render(request, 'citas/reagendar_cita.html', context)
 
+# PACIENTES-------------------------------------------------------------------------------------------
+def citas_sin_ficha(mascota):
+    citas = SolicitudCita.objects.filter(mascota=mascota, estado_pago__in=['Pagado', 'En clinica'], ficha_medica__isnull=True)
+    citas = citas.exclude(estado='Cancelada').exclude(estado='Ausente')
+    return citas.order_by('-fecha_hora')
 
-#CITA INTERNA E INASISTENCIA--------------------------------------------------------------------------
+def buscar_mascotas(buscar):
+    mascotas = Mascota.objects.select_related('dueno').order_by('nombre')
+    por_mascota = mascotas.filter(nombre__icontains=buscar)
+    por_nombre = mascotas.filter(dueno__first_name__icontains=buscar)
+    por_apellido = mascotas.filter(dueno__last_name__icontains=buscar)
+    por_rut = mascotas.filter(dueno__rut__icontains=buscar)
+    por_nombre_sin_cuenta = mascotas.filter(nombre_dueno__icontains=buscar)
+    por_rut_sin_cuenta = mascotas.filter(rut_dueno__icontains=buscar)
+    return por_mascota | por_nombre | por_apellido | por_rut | por_nombre_sin_cuenta | por_rut_sin_cuenta
+
+@never_cache
+@login_required(login_url='sin_acceso')
+def pacientes(request):
+    if not es_equipo_clinico(request.user):
+        return redirect('sin_acceso')
+
+    buscar = request.GET.get('buscar', '').strip()
+    mascotas = Mascota.objects.order_by('dueno__first_name', 'nombre')
+
+    if buscar:
+        mascotas = buscar_mascotas(buscar).order_by('dueno__first_name', 'nombre')
+
+    paginador = Paginator(mascotas, 10)
+    page_obj = paginador.get_page(request.GET.get('page'))
+    lista_pacientes = []
+    for mascota in page_obj:
+        fichas = FichaMedica.objects.filter(mascota=mascota).order_by('-fecha_atencion')
+        lista_pacientes.append({
+            'mascota': mascota,
+            'cantidad_fichas': fichas.count(),
+            'ultima_ficha': fichas.first(),
+            'cita_sin_ficha': citas_sin_ficha(mascota).first(),
+        })
+
+    context = {'lista_pacientes': lista_pacientes,'page_obj': page_obj,'buscar': buscar, 'sugerencias': Mascota.objects.select_related('dueno').order_by('nombre')}
+    return render(request, 'citas/doctora/pacientes.html', context)
+
+# CITA INTERNA E INASISTENCIA-------------------------------------------------------------------------
 def copiar_datos_de_mascota(solicitud, mascota):
     solicitud.mascota = mascota
     solicitud.nombre_mascota = mascota.nombre
@@ -471,7 +498,6 @@ def copiar_datos_de_mascota(solicitud, mascota):
         solicitud.telefono = mascota.dueno.telefono
     else:
         solicitud.nombre = mascota.nombre_dueno
-
 
 @never_cache
 @login_required(login_url='sin_acceso')
@@ -514,7 +540,6 @@ def crear_cita_interna(request):
     form.fields['fecha'].widget.attrs['min'] = timezone.localdate().isoformat()
     return render(request, 'citas/doctora/cita_interna_form.html', {'form': form, 'buscar': buscar})
 
-
 @login_required(login_url='sin_acceso')
 def marcar_no_asistio(request, cita_id):
     if not es_personal_clinica(request.user):
@@ -524,7 +549,7 @@ def marcar_no_asistio(request, cita_id):
 
     solicitud = get_object_or_404(SolicitudCita, id=cita_id)
     ya_paso = solicitud.fecha_hora <= timezone.now()
-    esta_pagada = solicitud.estado_pago == 'Pagado' or solicitud.estado_pago == 'En clinica'
+    esta_pagada = solicitud.estado_pago in ['Pagado', 'En clinica']
 
     if solicitud.estado == 'Confirmada' and esta_pagada and ya_paso:
         solicitud.estado = 'Ausente'
@@ -536,8 +561,7 @@ def marcar_no_asistio(request, cita_id):
 
     return redirect('agenda_doctora')
 
-
-#FICHA MEDICA-----------------------------------------------------------------------------------------
+# FICHA MEDICA----------------------------------------------------------------------------------------
 def insumos_por_categoria():
     grupos = []
     for categoria in CATEGORIAS_INSUMO:
@@ -600,6 +624,9 @@ def valor_insumos_de_ficha(ficha):
             'subtotal': separar_miles(subtotal),
         })
     return lista, separar_miles(total)
+
+def ficha_es_de_hoy(ficha):
+    return timezone.localtime(ficha.fecha_atencion).date() == timezone.localdate()
 
 @never_cache
 @login_required(login_url='sin_acceso')
@@ -708,9 +735,6 @@ def ficha_sin_cita(request, mascota_id):
     context = {'mascota': mascota, 'form': form, 'volver_url': reverse('pacientes'), 'puede_llenar_ficha': True}
     return render(request, 'citas/doctora/ficha_medica_form.html', context)
 
-def ficha_es_de_hoy(ficha):
-    return timezone.localtime(ficha.fecha_atencion).date() == timezone.localdate()
-
 @never_cache
 @login_required(login_url='sin_acceso')
 def fichas_paciente(request, mascota_id):
@@ -765,7 +789,10 @@ def editar_ficha(request, ficha_id):
             for campo in form.fields.values():
                 campo.disabled = True
     insumos_ya_usados, total_insumos = valor_insumos_de_ficha(ficha)
-    context = {'solicitud': ficha.solicitud, 'mascota': ficha.mascota, 'ficha': ficha, 'form': form, 'volver_url': volver_url, 'puede_llenar_ficha': True, 'solo_ver': not editable, 'insumos_por_categoria': insumos_por_categoria() if editable else [], 'insumos_ya_usados': insumos_ya_usados, 'total_insumos': total_insumos}
+    insumos = []
+    if editable:
+        insumos = insumos_por_categoria()
+    context = {'solicitud': ficha.solicitud, 'mascota': ficha.mascota, 'ficha': ficha, 'form': form, 'volver_url': volver_url, 'puede_llenar_ficha': True, 'solo_ver': not editable, 'insumos_por_categoria': insumos, 'insumos_ya_usados': insumos_ya_usados, 'total_insumos': total_insumos}
     return render(request, 'citas/doctora/ficha_medica_form.html', context)
 
 @never_cache
@@ -793,50 +820,7 @@ def imprimir_ficha(request, ficha_id):
     context = {'ficha': ficha, 'antecedentes': antecedentes, 'es_personal': es_personal, 'insumos_usados': insumos_usados, 'total_insumos': total_insumos}
     return render(request, 'citas/imprimir_ficha.html', context)
 
-# PACIENTES --------------------------------------------------------------------------------------------
-def citas_sin_ficha(mascota):
-    citas = SolicitudCita.objects.filter(mascota=mascota, estado_pago__in=['Pagado', 'En clinica'], ficha_medica__isnull=True)
-    citas = citas.exclude(estado='Cancelada').exclude(estado='Ausente')
-    return citas.order_by('-fecha_hora')
-
-def buscar_mascotas(buscar):
-    mascotas = Mascota.objects.select_related('dueno').order_by('nombre')
-    por_mascota = mascotas.filter(nombre__icontains=buscar)
-    por_nombre = mascotas.filter(dueno__first_name__icontains=buscar)
-    por_apellido = mascotas.filter(dueno__last_name__icontains=buscar)
-    por_rut = mascotas.filter(dueno__rut__icontains=buscar)
-    por_nombre_sin_cuenta = mascotas.filter(nombre_dueno__icontains=buscar)
-    por_rut_sin_cuenta = mascotas.filter(rut_dueno__icontains=buscar)
-    return por_mascota | por_nombre | por_apellido | por_rut | por_nombre_sin_cuenta | por_rut_sin_cuenta
-
-@never_cache
-@login_required(login_url='sin_acceso')
-def pacientes(request):
-    if not es_equipo_clinico(request.user):
-        return redirect('sin_acceso')
-
-    buscar = request.GET.get('buscar', '').strip()
-    mascotas = Mascota.objects.order_by('dueno__first_name', 'nombre')
-
-    if buscar:
-        mascotas = buscar_mascotas(buscar).order_by('dueno__first_name', 'nombre')
-
-    paginador = Paginator(mascotas, 10)
-    page_obj = paginador.get_page(request.GET.get('page'))
-    lista_pacientes = []
-    for mascota in page_obj:
-        fichas = FichaMedica.objects.filter(mascota=mascota).order_by('-fecha_atencion')
-        lista_pacientes.append({
-            'mascota': mascota,
-            'cantidad_fichas': fichas.count(),
-            'ultima_ficha': fichas.first(),
-            'cita_sin_ficha': citas_sin_ficha(mascota).first(),
-        })
-
-    context = {'lista_pacientes': lista_pacientes,'page_obj': page_obj,'buscar': buscar, 'sugerencias': Mascota.objects.select_related('dueno').order_by('nombre')}
-    return render(request, 'citas/doctora/pacientes.html', context)
-
-# INGRESOS ---------------------------------------------------------------------------------------------
+# INGRESOS--------------------------------------------------------------------------------------------
 def sumar_pagos(desde, hasta):
     inicio = rango_del_dia(desde)[0]
     fin = rango_del_dia(hasta)[1]
