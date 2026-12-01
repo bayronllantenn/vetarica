@@ -1,4 +1,8 @@
-# Vet Arica
+<p align="center">
+  <img src="inicio/static/inicio/img/marca/logo.jpg" alt="Vet Arica" width="140">
+</p>
+
+<h1 align="center">Vet Arica</h1>
 
 Sistema web desarrollado para la clínica veterinaria Vet Arica, orientado a la digitalización y optimización de sus procesos administrativos y clínicos.
 
@@ -17,7 +21,8 @@ Sistema web desarrollado para la clínica veterinaria Vet Arica, orientado a la 
 
 - Python
 - Django (arquitectura MVT)
-- MySQL
+- SQLite (etapa de desarrollo y pruebas)
+- MySQL / MariaDB (producción definitiva)
 - HTML, CSS y JavaScript
 - Pipenv
 - Webpay
@@ -95,6 +100,8 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
+Se solicitarán el correo, el RUT, el teléfono y la contraseña.
+
 ### 7. Ejecutar el servidor local
 
 ```bash
@@ -105,11 +112,13 @@ Acceder al sistema desde:
 
 http://127.0.0.1:8000/
 
-## Despliegue en producción
+## Despliegue
 
 El sistema se encuentra desplegado en PythonAnywhere.
 
 Sitio web: https://vetarica.pythonanywhere.com/
+
+Actualmente, por estar en etapa de desarrollo y pruebas, el sitio utiliza SQLite (`USAR_SQLITE=True` en el `.env`) y el modo de depuración está desactivado. Para la puesta en producción definitiva se utilizará MySQL; gracias al ORM de Django no es necesario modificar el código, solo la configuración de la base de datos.
 
 ## Equipo de desarrollo
 
