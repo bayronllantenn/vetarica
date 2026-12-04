@@ -168,6 +168,7 @@ class ConfiguracionForm(forms.ModelForm):
     clean_first_name = RegisterForm.clean_first_name
     clean_last_name = RegisterForm.clean_last_name
     clean_telefono = RegisterForm.clean_telefono
+    clean_email = RegisterForm.clean_email
 
 
 class CrearUsuarioForm(RegisterForm):
