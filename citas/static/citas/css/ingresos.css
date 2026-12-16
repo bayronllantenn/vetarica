@@ -199,6 +199,10 @@
   .ing-filtro {
     width: 100%;
   }
+
+  .ing-rango {
+    flex-wrap: wrap;
+  }
 }
 
 @media (max-width: 767px) {

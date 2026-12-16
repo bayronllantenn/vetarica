@@ -38,18 +38,6 @@
      class="sidebar-link {% if request.resolver_match.url_name == 'pacientes' %}active{% endif %}">
     <i class="bi bi-clipboard2-pulse"></i> Pacientes
   </a>
-  <a href="{% url 'inventario' %}"
-     class="sidebar-link {% if request.resolver_match.url_name == 'inventario' %}active{% endif %}">
-    <i class="bi bi-boxes"></i> Inventario
-  </a>
-  <a href="{% url 'movimientos' %}"
-     class="sidebar-link {% if request.resolver_match.url_name == 'movimientos' or request.resolver_match.url_name == 'nuevo_movimiento' or request.resolver_match.url_name == 'detalle_orden' %}active{% endif %}">
-    <i class="bi bi-box-seam"></i> Movimientos
-  </a>
-  <a href="{% url 'proveedores' %}"
-     class="sidebar-link {% if request.resolver_match.url_name == 'proveedores' %}active{% endif %}">
-    <i class="bi bi-truck"></i> Proveedores
-  </a>
   {% else %}
   <a href="{% url 'inicio_doctora' %}"
      class="sidebar-link {% if request.resolver_match.url_name == 'inicio_doctora' %}active{% endif %}">
@@ -80,10 +68,12 @@
      class="sidebar-link {% if request.resolver_match.url_name == 'movimientos' or request.resolver_match.url_name == 'nuevo_movimiento' or request.resolver_match.url_name == 'detalle_orden' %}active{% endif %}">
     <i class="bi bi-box-seam"></i> Movimientos
   </a>
+  {% if request.user.rol != 'secretaria' %}
   <a href="{% url 'proveedores' %}"
      class="sidebar-link {% if request.resolver_match.url_name == 'proveedores' %}active{% endif %}">
     <i class="bi bi-truck"></i> Proveedores
   </a>
+  {% endif %}
   {% if request.user.rol == 'veterinaria' %}
   <a href="{% url 'ingresos_doctora' %}"
      class="sidebar-link {% if request.resolver_match.url_name == 'ingresos_doctora' %}active{% endif %}">

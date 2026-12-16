@@ -73,7 +73,11 @@
       <div class="pie">
         <div class="botones">
           <a href="{% url 'agendar' %}" class="boton">Intentar nuevamente</a>
+          {% if user.is_authenticated %}
           <a href="{% url 'dashboard' %}" class="boton-borde">Volver a mi cuenta</a>
+          {% else %}
+          <a href="{% url 'home' %}" class="boton-borde">Volver al inicio</a>
+          {% endif %}
         </div>
         <p class="ayuda">¿Necesita ayuda? <a href="mailto:cvetarica@gmail.com">Contáctenos</a></p>
       </div>

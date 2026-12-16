@@ -259,4 +259,46 @@
     .page-head h1 {
         font-size: 1.5rem;
     }
+
+    .citas-table {
+        min-width: 0;
+    }
+
+    .citas-table thead {
+        display: none;
+    }
+
+    .citas-table tr,
+    .citas-table td {
+        display: block;
+    }
+
+    .citas-table tr {
+        padding: 0.9rem 1.2rem;
+    }
+
+    .citas-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.35rem 0;
+        text-align: right;
+    }
+
+    .citas-table td[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.78rem;
+        color: #5b6b68;
+    }
+
+    .citas-table td:last-child:empty {
+        display: none;
+    }
+
+    .citas-table td .pager-btn {
+        flex: 1;
+        margin-top: 0.4rem;
+        text-align: center;
+    }
 }

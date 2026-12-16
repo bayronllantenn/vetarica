@@ -172,5 +172,20 @@
 
   .inv-acciones {
     justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .pac-tabla,
+  .pac-tabla tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .pac-buscador {
+    flex-wrap: wrap;
+  }
+
+  .pac-buscador .pac-campo {
+    flex-basis: 100%;
   }
 }

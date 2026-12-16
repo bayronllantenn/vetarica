@@ -108,16 +108,16 @@
         {% for cita in page_obj %}
         <tbody class="cita-group">
           <tr>
-            <td class="nowrap">{{ cita.fecha_hora|date:"d M Y" }}</td>
-            <td class="nowrap">{{ cita.fecha_hora|date:"H:i" }}</td>
-            <td>{{ cita.tipo_consulta.nombre }}</td>
-            <td>{{ cita.mascota.nombre|default:cita.nombre_mascota }}</td>
-            <td>
+            <td class="nowrap" data-label="Fecha">{{ cita.fecha_hora|date:"d M Y" }}</td>
+            <td class="nowrap" data-label="Hora">{{ cita.fecha_hora|date:"H:i" }}</td>
+            <td data-label="Servicio">{{ cita.tipo_consulta.nombre }}</td>
+            <td data-label="Mascota">{{ cita.mascota.nombre|default:cita.nombre_mascota }}</td>
+            <td data-label="Estado">
               <span class="estado-pill estado-{{ cita.estado|lower }}">
                 {{ cita.get_estado_display }}
               </span>
             </td>
-            <td class="text-right nowrap">
+            <td class="text-right nowrap" data-label="Valor">
               {% if cita.tipo_consulta.precio_base %}${{ cita.tipo_consulta.precio_base|floatformat:"0g" }}{% else %}—{% endif %}
             </td>
             <td class="text-right nowrap">

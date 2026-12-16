@@ -66,7 +66,7 @@
 .pac-panel {
   border: 1px solid #e6ebe9;
   border-radius: 0;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .pac-tabla {
